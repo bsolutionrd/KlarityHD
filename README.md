@@ -28,9 +28,18 @@ WhatsApp los comprima lo menos posible y se vean en HD de verdad.
 
 Descarga el APK desde la pestaña **Releases** de este repositorio.
 
+## iPhone (IPA)
+
+La misma app para iOS está en `ios/` (SwiftUI, iOS 16+): mismo diseño, foto
+1080×1920 con fondo desenfocado y enfoque, video 1080×1920, historial,
+ajustes y compartir a WhatsApp. El IPA se compila sin firmar con GitHub
+Actions (`.github/workflows/ios.yml`) y se instala con AltStore, Sideloadly o
+similar.
+
 ## Compilar
 
 El APK se compila con GitHub Actions (`.github/workflows/build.yml`) en cada
-push a `main` y se publica como Release al crear una etiqueta `v*`.
+push a `main` y se publica como Release al crear una etiqueta `v*`. El IPA se
+publica con una etiqueta `ios-v*`.
 
 Hecha por Perez Systems.

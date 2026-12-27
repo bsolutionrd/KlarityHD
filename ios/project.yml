@@ -1,0 +1,36 @@
+name: KlarityHD
+options:
+  bundleIdPrefix: com.perezsystems
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  KlarityHD:
+    type: application
+    platform: iOS
+    sources:
+      - KlarityHD
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.perezsystems.klarityhd
+        PRODUCT_NAME: KlarityHD
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UILaunchStoryboardName: ""
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "KlarityHD guarda tu foto o video optimizado en tu galería."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "KlarityHD necesita elegir la foto o video que quieres optimizar."
+    info:
+      path: KlarityHD/Info.plist
+      properties:
+        CFBundleDisplayName: KlarityHD
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSPhotoLibraryAddUsageDescription: "KlarityHD guarda tu foto o video optimizado en tu galería."
+        NSPhotoLibraryUsageDescription: "KlarityHD necesita elegir la foto o video que quieres optimizar."
