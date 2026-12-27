@@ -1,0 +1,6 @@
+*.iml
+.gradle/
+build/
+app/build/
+local.properties
+app/src/main/res/drawable-nodpi/logo.png
