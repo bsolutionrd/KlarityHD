@@ -60,7 +60,7 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .onChange(of: pickerItem) { _, item in
+        .onChange(of: pickerItem) { item in
             guard let item else { return }
             Task { await loadPicked(item) }
         }
