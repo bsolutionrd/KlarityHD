@@ -48,6 +48,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.VideoEncoderSettings
 import java.io.File
 import java.io.FileOutputStream
@@ -814,9 +815,13 @@ class MainActivity : Activity() {
             .build()
         val t = Transformer.Builder(this)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
-            .setVideoEncoderSettings(
-                VideoEncoderSettings.Builder()
-                    .setBitrate(if (quality == "Estado HD") 4_000_000 else 8_000_000)
+            .setEncoderFactory(
+                DefaultEncoderFactory.Builder(this)
+                    .setRequestedVideoEncoderSettings(
+                        VideoEncoderSettings.Builder()
+                            .setBitrate(if (quality == "Estado HD") 4_000_000 else 8_000_000)
+                            .build()
+                    )
                     .build()
             )
             .addListener(object : Transformer.Listener {
