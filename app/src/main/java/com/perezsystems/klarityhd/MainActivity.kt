@@ -427,8 +427,8 @@ class MainActivity : Activity() {
             text = resultLabel; textSize = 15f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, dp(20))
         })
-        col.addView(primaryButton("Subir directo a mi estado") { shareToStatus() })
-        col.addView(secondaryButton("Enviar a mi chat de WhatsApp") { shareToSelfChat() })
+        col.addView(primaryButton("Enviar a mi chat y reenviar") { shareToSelfChat() })
+        col.addView(secondaryButton("Subir directo a mi estado") { shareToStatus() })
         val steps = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg()
@@ -438,13 +438,14 @@ class MainActivity : Activity() {
             ).apply { topMargin = dp(12); bottomMargin = dp(12) }
         }
         steps.addView(TextView(this).apply {
-            text = "Sin pasar por el editor de WhatsApp:"; textSize = 16f; setTextColor(ink)
+            text = "El truco de la calidad es REENVIAR:"; textSize = 16f; setTextColor(ink)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
         steps.addView(TextView(this).apply {
-            text = "1. «Subir directo a mi estado» publica sin abrir el editor, con la calidad de KlarityHD.\n" +
-                "2. «Enviar a mi chat» lo manda a tu propio chat; desde ahí lo reenvías a Mi estado y conserva la calidad.\n" +
-                "Guarda tu número en Ajustes para que el envío a tu chat sea directo."
+            text = "1. Toca «Enviar a mi chat y reenviar»: el archivo llega a tu propio chat de WhatsApp.\n" +
+                "2. En tu chat, mantén presionado el archivo y toca la flecha de REENVIAR.\n" +
+                "3. Elige «Mi estado» y envía. Al reenviar, WhatsApp no lo vuelve a comprimir.\n" +
+                "No lo compartas desde la galería: compartir sí recomprime. Guarda tu número en Ajustes para el envío directo a tu chat."
             textSize = 15f; setTextColor(mut); setPadding(0, dp(8), 0, 0)
         })
         col.addView(steps)
@@ -581,7 +582,7 @@ class MainActivity : Activity() {
             buildUi(); show("ajustes")
         }
         col.addView(TextView(this).apply {
-            text = "KlarityHD 1.0.2 · Hecha por Perez Systems"
+            text = "KlarityHD 1.0.3 · Hecha por Perez Systems"
             textSize = 13f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })

@@ -247,11 +247,11 @@ struct ContentView: View {
             Text("¡Listo en HD!").font(.system(size: 28, weight: .heavy)).foregroundColor(.white)
             Text(resultLabel).font(.system(size: 15)).foregroundColor(mut)
                 .multilineTextAlignment(.center)
-            primaryButton("Subir a mi estado") { showShare = true }
-            secondaryButton("Enviar a mi chat de WhatsApp") { showShare = true }
+            primaryButton("Enviar a mi chat y reenviar") { showShare = true }
+            secondaryButton("Subir a mi estado") { showShare = true }
             VStack(alignment: .leading, spacing: 8) {
-                Text("En iPhone se abre compartir:").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
-                Text("1. Eliges WhatsApp\n2. Para el estado: eliges Mi estado y publicas\n3. Para tu chat: eliges tu propio chat y desde ahí reenvías a Mi estado, conservando la calidad")
+                Text("El truco de la calidad es REENVIAR:").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
+                Text("1. Eliges WhatsApp y tu propio chat\n2. En tu chat, mantén presionado el archivo y toca REENVIAR\n3. Eliges Mi estado: al reenviar, WhatsApp no lo vuelve a comprimir")
                     .font(.system(size: 15)).foregroundColor(mut)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -296,7 +296,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.2 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.3 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
