@@ -247,10 +247,11 @@ struct ContentView: View {
             Text("¡Listo en HD!").font(.system(size: 28, weight: .heavy)).foregroundColor(.white)
             Text(resultLabel).font(.system(size: 15)).foregroundColor(mut)
                 .multilineTextAlignment(.center)
-            primaryButton("Compartir en mi estado") { showShare = true }
+            primaryButton("Subir a mi estado") { showShare = true }
+            secondaryButton("Enviar a mi chat de WhatsApp") { showShare = true }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Al tocar compartir:").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
-                Text("1. Eliges WhatsApp\n2. Eliges Mi estado\n3. Publicas y se ve nítido")
+                Text("En iPhone se abre compartir:").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
+                Text("1. Eliges WhatsApp\n2. Para el estado: eliges Mi estado y publicas\n3. Para tu chat: eliges tu propio chat y desde ahí reenvías a Mi estado, conservando la calidad")
                     .font(.system(size: 15)).foregroundColor(mut)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -295,7 +296,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.0 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.1 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
