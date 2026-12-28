@@ -40,8 +40,8 @@ jobs:
         run: |
           mkdir -p dist/Payload
           cp -R ios/build/Build/Products/Release-iphoneos/KlarityHD.app dist/Payload/
-          cd dist && zip -qry KlarityHD-1.0.2.ipa Payload && rm -rf Payload
-          shasum -a 256 KlarityHD-1.0.2.ipa > SHA256SUMS-ios.txt
+          cd dist && zip -qry KlarityHD-1.0.3.ipa Payload && rm -rf Payload
+          shasum -a 256 KlarityHD-1.0.3.ipa > SHA256SUMS-ios.txt
 
       - uses: actions/upload-artifact@v4
         with:
