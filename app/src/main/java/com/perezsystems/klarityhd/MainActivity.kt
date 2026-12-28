@@ -428,7 +428,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(20))
         })
         col.addView(primaryButton("Enviar a mi chat y reenviar") { shareToSelfChat() })
-        col.addView(secondaryButton("Subir directo a mi estado") { shareToStatus() })
+        col.addView(secondaryButton("Subir directo (editor baja calidad)") { shareToStatus() })
         val steps = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg()
@@ -582,7 +582,7 @@ class MainActivity : Activity() {
             buildUi(); show("ajustes")
         }
         col.addView(TextView(this).apply {
-            text = "KlarityHD 1.0.3 · Hecha por Perez Systems"
+            text = "KlarityHD 1.0.4 · Hecha por Perez Systems"
             textSize = 13f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })

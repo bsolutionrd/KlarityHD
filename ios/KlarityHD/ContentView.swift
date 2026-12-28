@@ -248,7 +248,7 @@ struct ContentView: View {
             Text(resultLabel).font(.system(size: 15)).foregroundColor(mut)
                 .multilineTextAlignment(.center)
             primaryButton("Enviar a mi chat y reenviar") { showShare = true }
-            secondaryButton("Subir a mi estado") { showShare = true }
+            secondaryButton("Subir directo (editor baja calidad)") { showShare = true }
             VStack(alignment: .leading, spacing: 8) {
                 Text("El truco de la calidad es REENVIAR:").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
                 Text("1. Eliges WhatsApp y tu propio chat\n2. En tu chat, mantén presionado el archivo y toca REENVIAR\n3. Eliges Mi estado: al reenviar, WhatsApp no lo vuelve a comprimir")
@@ -296,7 +296,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.3 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.4 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
@@ -480,8 +480,13 @@ struct ContentView: View {
         instruction.layerInstructions = [layer]
         composition.instructions = [instruction]
 
+        // Estado HD usa preset 720p: HighestQuality generaba ~9 Mbps
+        // (17 MB en 15 s) y WhatsApp lo aplastaba a ~2 MB en su editor.
+        let preset = quality == "Estado HD" ? AVAssetExportPreset1280x720
+            : quality == "Full HD+" ? AVAssetExportPreset1920x1080
+            : AVAssetExportPresetHighestQuality
         guard let session = AVAssetExportSession(
-            asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
+            asset: asset, presetName: preset) else {
             throw err("No se pudo preparar el video")
         }
         let out = FileManager.default.temporaryDirectory
