@@ -1,0 +1,56 @@
+name: Build KlarityHD iOS (IPA)
+
+on:
+  push:
+    branches: [main]
+    tags: ["ios-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode logo as app icon
+        run: |
+          base64 -D assets/logo.png.b64 > /tmp/logo.png
+          sips -z 1024 1024 /tmp/logo.png --out ios/KlarityHD/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        working-directory: ios
+        run: |
+          xcodebuild -project KlarityHD.xcodeproj -scheme KlarityHD \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/KlarityHD.app dist/Payload/
+          cd dist && zip -qry KlarityHD-1.0.0.ipa Payload && rm -rf Payload
+          shasum -a 256 KlarityHD-1.0.0.ipa > SHA256SUMS-ios.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KlarityHD-IPA
+          path: dist/
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/ios-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
