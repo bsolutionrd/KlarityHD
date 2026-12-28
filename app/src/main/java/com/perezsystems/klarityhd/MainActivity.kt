@@ -26,6 +26,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -423,7 +424,8 @@ class MainActivity : Activity() {
             text = resultLabel; textSize = 15f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, dp(20))
         })
-        col.addView(primaryButton("Compartir en mi estado") { share() })
+        col.addView(primaryButton("Subir directo a mi estado") { shareToStatus() })
+        col.addView(secondaryButton("Enviar a mi chat de WhatsApp") { shareToSelfChat() })
         val steps = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg()
@@ -433,11 +435,13 @@ class MainActivity : Activity() {
             ).apply { topMargin = dp(12); bottomMargin = dp(12) }
         }
         steps.addView(TextView(this).apply {
-            text = "Al tocar compartir:"; textSize = 16f; setTextColor(ink)
+            text = "Sin pasar por el editor de WhatsApp:"; textSize = 16f; setTextColor(ink)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
         steps.addView(TextView(this).apply {
-            text = "1. Se abre WhatsApp\n2. Eliges Mi estado\n3. Publicas y se ve nítido"
+            text = "1. «Subir directo a mi estado» publica sin abrir el editor, con la calidad de KlarityHD.\n" +
+                "2. «Enviar a mi chat» lo manda a tu propio chat; desde ahí lo reenvías a Mi estado y conserva la calidad.\n" +
+                "Guarda tu número en Ajustes para que el envío a tu chat sea directo."
             textSize = 15f; setTextColor(mut); setPadding(0, dp(8), 0, 0)
         })
         col.addView(steps)
@@ -524,6 +528,37 @@ class MainActivity : Activity() {
         toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", "auto", true)
         toggleRow("Guardar copia optimizada", "En la carpeta KlarityHD de tu galería", "copy", true)
 
+        val numberCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = cardBg()
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
+        }
+        numberCard.addView(TextView(this).apply {
+            text = "Mi número de WhatsApp"; textSize = 16f; setTextColor(ink)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        numberCard.addView(TextView(this).apply {
+            text = "Con código de país, para enviar directo a tu propio chat. Ej.: 18498734960"
+            textSize = 13f; setTextColor(mut); setPadding(0, dp(4), 0, dp(10))
+        })
+        val numberInput = EditText(this).apply {
+            hint = "1849…"
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setText(prefs.getString("myNumber", "") ?: "")
+            setTextColor(ink); setHintTextColor(mut)
+            background = cardBg()
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        numberCard.addView(numberInput)
+        numberCard.addView(primaryButton("Guardar número") {
+            prefs.edit().putString("myNumber", numberInput.text.toString().trim()).apply()
+            Toast.makeText(this, "Número guardado", Toast.LENGTH_SHORT).show()
+        })
+        col.addView(numberCard)
+
         val themeCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg()
@@ -543,7 +578,7 @@ class MainActivity : Activity() {
             buildUi(); show("ajustes")
         }
         col.addView(TextView(this).apply {
-            text = "KlarityHD 1.0.0 · Hecha por Perez Systems"
+            text = "KlarityHD 1.0.1 · Hecha por Perez Systems"
             textSize = 13f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })
@@ -854,19 +889,34 @@ class MainActivity : Activity() {
     }
 
     // ---------- Compartir ----------
-    private fun share() {
+    // Dos vías que evitan el editor de WhatsApp (que recomprime y baja la calidad):
+    // 1. Directo al estado: jid "status@broadcast".
+    // 2. A tu propio chat: jid "<tu número>@s.whatsapp.net"; desde ahí reenvías
+    //    a Mi estado y WhatsApp conserva el archivo ya optimizado.
+    private fun shareToStatus() = shareToJid("status@broadcast")
+
+    private fun shareToSelfChat() {
+        val number = (prefs.getString("myNumber", "") ?: "").filter { it.isDigit() }
+        if (number.length >= 10) shareToJid("$number@s.whatsapp.net")
+        else shareToJid(null) // sin número guardado: WhatsApp muestra el selector, eliges tu chat
+    }
+
+    private fun shareToJid(jid: String?) {
         val uri = resultUri ?: return
         val type = if (selectedIsVideo) "video/mp4" else "image/jpeg"
         val base = Intent(Intent.ACTION_SEND).apply {
             this.type = type
             putExtra(Intent.EXTRA_STREAM, uri)
+            if (jid != null) putExtra("jid", jid)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b")) {
             val targeted = Intent(base).setPackage(pkg)
             if (targeted.resolveActivity(packageManager) != null) {
-                startActivity(targeted)
-                return
+                try {
+                    startActivity(targeted)
+                    return
+                } catch (_: Exception) { }
             }
         }
         startActivity(Intent.createChooser(base, "Compartir en mi estado"))
