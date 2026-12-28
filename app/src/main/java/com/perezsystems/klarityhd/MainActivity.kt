@@ -48,6 +48,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -63,7 +64,7 @@ class MainActivity : Activity() {
     private lateinit var content: FrameLayout
     private val navButtons = mutableListOf<Button>()
     private var screen = "inicio"
-    private var quality = "HD 1080"
+    private var quality = "Estado HD"
     private var selectedUri: Uri? = null
     private var selectedIsVideo = false
     private var selectedName = ""
@@ -89,7 +90,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("klarityhd", MODE_PRIVATE)
-        quality = prefs.getString("quality", "HD 1080") ?: "HD 1080"
+        quality = prefs.getString("quality", "Estado HD") ?: "Estado HD"
+        if (quality == "HD 1080") quality = "Estado HD"
         buildUi()
         handleIncoming(intent)
     }
@@ -287,7 +289,7 @@ class MainActivity : Activity() {
         col.addView(row)
 
         title(col, "Calidad del estado", 17f)
-        chipRow(col, listOf("HD 1080", "Full HD+", "Original"), quality) {
+        chipRow(col, listOf("Estado HD", "Full HD+", "Original"), quality) {
             quality = it; prefs.edit().putString("quality", it).apply(); show("inicio")
         }
         col.addView(primaryButton("Elegir foto o video") { pick(null) })
@@ -578,7 +580,7 @@ class MainActivity : Activity() {
             buildUi(); show("ajustes")
         }
         col.addView(TextView(this).apply {
-            text = "KlarityHD 1.0.1 · Hecha por Perez Systems"
+            text = "KlarityHD 1.0.2 · Hecha por Perez Systems"
             textSize = 13f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })
@@ -623,9 +625,10 @@ class MainActivity : Activity() {
         selectedSize = querySize(uri)
         previewBitmap = loadPreview(uri, isVideo)
         if (prefs.getBoolean("auto", true)) {
-            // Calidad automática: videos y fotos grandes a HD 1080 (lo que mejor
-            // trata WhatsApp); archivos pequeños conservan su tamaño.
-            quality = if (selectedSize in 1 until 900_000) "Original" else "HD 1080"
+            // Calidad automática: Estado HD (video 720×1280 a 4 Mbps y 30 fps,
+            // foto 1080×1920): es el formato que WhatsApp menos castiga al
+            // recomprimir el estado. Archivos pequeños conservan su tamaño.
+            quality = if (selectedSize in 1 until 900_000) "Original" else "Estado HD"
         }
         show("optimizar")
     }
@@ -669,7 +672,9 @@ class MainActivity : Activity() {
             val b = previewBitmap
             if (b != null) b.width to b.height else 1080 to 1920
         }
-        else -> 1080 to 1920
+        // Estado HD: WhatsApp recomprime el estado a ~720p; entregarle ya
+        // 720×1280 evita que su reescalado tosco destruya el detalle.
+        else -> if (selectedIsVideo) 720 to 1280 else 1080 to 1920
     }
 
     // ---------- Optimizar ----------
@@ -795,6 +800,7 @@ class MainActivity : Activity() {
         val (tw, th) = targetSize()
         val outFile = File(cacheDir, "KlarityHD_" + System.currentTimeMillis() + ".mp4")
         val edited = EditedMediaItem.Builder(MediaItem.fromUri(uri))
+            .setFrameRate(30)
             .setEffects(
                 Effects(
                     emptyList(),
@@ -808,6 +814,11 @@ class MainActivity : Activity() {
             .build()
         val t = Transformer.Builder(this)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setVideoEncoderSettings(
+                VideoEncoderSettings.Builder()
+                    .setBitrate(if (quality == "Estado HD") 4_000_000 else 8_000_000)
+                    .build()
+            )
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, result: ExportResult) {
                     val finalUri = try {

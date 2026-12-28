@@ -20,7 +20,7 @@ private let mut = Color(red: 0.604, green: 0.604, blue: 0.647)
 struct ContentView: View {
     @State private var tab = 0
     @State private var screen = "inicio" // inicio | optimizar | listo
-    @State private var quality = "HD 1080"
+    @State private var quality = "Estado HD"
     @State private var pickerItem: PhotosPickerItem?
     @State private var preview: UIImage?
     @State private var sourceURL: URL?
@@ -143,7 +143,7 @@ struct ContentView: View {
             }
             Text("Calidad del estado").font(.system(size: 17, weight: .bold)).foregroundColor(.white)
             HStack(spacing: 8) {
-                ForEach(["HD 1080", "Full HD+", "Original"], id: \.self) { q in
+                ForEach(["Estado HD", "Full HD+", "Original"], id: \.self) { q in
                     Button(q) { quality = q }
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(quality == q ? .white : mut)
@@ -296,7 +296,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.1 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.2 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
@@ -319,7 +319,7 @@ struct ContentView: View {
         switch quality {
         case "Full HD+": return CGSize(width: 1440, height: 2560)
         case "Original": return preview?.size ?? CGSize(width: 1080, height: 1920)
-        default: return CGSize(width: 1080, height: 1920)
+        default: return isVideo ? CGSize(width: 720, height: 1280) : CGSize(width: 1080, height: 1920)
         }
     }
     private var targetLabel: String {
@@ -343,7 +343,7 @@ struct ContentView: View {
             status = "No se pudo leer el archivo"
             return
         }
-        if autoQuality { quality = "HD 1080" }
+        if autoQuality { quality = "Estado HD" }
         screen = "optimizar"
     }
 
