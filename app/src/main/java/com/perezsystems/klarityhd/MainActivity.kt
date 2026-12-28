@@ -1,6 +1,11 @@
 package com.perezsystems.klarityhd
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.DownloadManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
@@ -95,6 +100,68 @@ class MainActivity : Activity() {
         if (quality == "HD 1080") quality = "Estado HD"
         buildUi()
         handleIncoming(intent)
+        checkUpdate()
+    }
+
+    // ---------- Actualización dentro de la app ----------
+    private fun checkUpdate() {
+        thread {
+            try {
+                val json = java.net.URL(
+                    "https://api.github.com/repos/bsolutionrd/KlarityHD/releases/latest"
+                ).readText()
+                val tag = Regex("\"tag_name\"\\s*:\\s*\"v?([0-9.]+)\"")
+                    .find(json)?.groupValues?.get(1) ?: return@thread
+                val apk = Regex("\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.apk)\"")
+                    .find(json)?.groupValues?.get(1) ?: return@thread
+                val current = packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
+                fun parts(v: String) = v.split(".").map { it.toIntOrNull() ?: 0 }
+                val newer = parts(tag).zip(parts(current) + listOf(0, 0, 0))
+                    .firstOrNull { it.first != it.second }
+                    ?.let { it.first > it.second } ?: false
+                if (newer) runOnUiThread {
+                    AlertDialog.Builder(this)
+                        .setTitle("Actualización disponible")
+                        .setMessage("KlarityHD $tag ya está disponible. ¿Actualizar ahora dentro de la app?")
+                        .setPositiveButton("Actualizar") { _, _ -> downloadUpdate(apk, tag) }
+                        .setNegativeButton("Después", null)
+                        .show()
+                }
+            } catch (_: Exception) { }
+        }
+    }
+
+    private fun downloadUpdate(url: String, version: String) {
+        val dest = File(getExternalFilesDir(null), "KlarityHD-$version.apk")
+        if (dest.exists()) dest.delete()
+        val dm = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+        val id = dm.enqueue(
+            DownloadManager.Request(Uri.parse(url))
+                .setTitle("KlarityHD $version")
+                .setDescription("Descargando actualización")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationUri(Uri.fromFile(dest))
+        )
+        Toast.makeText(this, "Descargando KlarityHD $version…", Toast.LENGTH_LONG).show()
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return
+                unregisterReceiver(this)
+                val uri = FileProvider.getUriForFile(
+                    this@MainActivity, "com.perezsystems.klarityhd.fileprovider", dest)
+                startActivity(Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                Context.RECEIVER_EXPORTED)
+        } else {
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(receiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE))
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -582,7 +649,7 @@ class MainActivity : Activity() {
             buildUi(); show("ajustes")
         }
         col.addView(TextView(this).apply {
-            text = "KlarityHD 1.0.4 · Hecha por Perez Systems"
+            text = "KlarityHD 1.0.5 · Hecha por Perez Systems"
             textSize = 13f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })
@@ -820,7 +887,7 @@ class MainActivity : Activity() {
                 DefaultEncoderFactory.Builder(this)
                     .setRequestedVideoEncoderSettings(
                         VideoEncoderSettings.Builder()
-                            .setBitrate(if (quality == "Estado HD") 4_000_000 else 8_000_000)
+                            .setBitrate(if (quality == "Estado HD") 6_000_000 else 8_000_000)
                             .build()
                     )
                     .build()

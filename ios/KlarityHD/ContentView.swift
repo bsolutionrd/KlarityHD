@@ -34,6 +34,9 @@ struct ContentView: View {
     @AppStorage("auto") private var autoQuality = true
     @AppStorage("copy") private var saveCopy = true
     @AppStorage("history") private var historyRaw = ""
+    @State private var updateVersion = ""
+    @State private var updateURL: URL?
+    @State private var showUpdate = false
 
     var body: some View {
         ZStack {
@@ -64,10 +67,44 @@ struct ContentView: View {
             guard let item else { return }
             Task { await loadPicked(item) }
         }
+        .task { await checkUpdate() }
+        .alert("Actualización disponible", isPresented: $showUpdate) {
+            Button("Descargar IPA") {
+                if let updateURL { UIApplication.shared.open(updateURL) }
+            }
+            Button("Después", role: .cancel) { }
+        } message: {
+            Text("KlarityHD \(updateVersion) ya está disponible. En iPhone el IPA se instala con AltStore o Sideloadly.")
+        }
         .sheet(isPresented: $showShare) {
             if let url = resultURL {
                 ShareSheet(items: [url])
             }
+        }
+    }
+
+    // ---------- Actualización dentro de la app ----------
+    private func checkUpdate() async {
+        guard let url = URL(string: "https://api.github.com/repos/bsolutionrd/KlarityHD/releases?per_page=10"),
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let releases = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]
+        else { return }
+        let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        func parts(_ v: String) -> [Int] { v.split(separator: ".").map { Int($0) ?? 0 } }
+        for release in releases {
+            guard let tag = release["tag_name"] as? String, tag.hasPrefix("ios-v") else { continue }
+            let version = String(tag.dropFirst(5))
+            let a = parts(version), b = parts(current)
+            let newer = zip(a, b + [0, 0, 0]).first { $0 != $1 }.map { $0 > $1 } ?? false
+            guard newer,
+                  let assets = release["assets"] as? [[String: Any]],
+                  let ipa = assets.first(where: { ($0["name"] as? String)?.hasSuffix(".ipa") == true }),
+                  let link = ipa["browser_download_url"] as? String
+            else { return }
+            updateVersion = version
+            updateURL = URL(string: link)
+            showUpdate = true
+            return
         }
     }
 
@@ -296,7 +333,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.4 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.5 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
