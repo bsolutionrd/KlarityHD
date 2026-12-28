@@ -15,9 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Decode logo as app icon
+      - name: Decodelogo as app icon
         run: |
-          base64 -D assets/logo.png.b64 > /tmp/logo.png
+          base64 -D -i assets/logo.png.b64 -o /tmp/logo.png
           sips -z 1024 1024 /tmp/logo.png --out ios/KlarityHD/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 
       - name: Install XcodeGen
