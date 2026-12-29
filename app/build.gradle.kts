@@ -11,16 +11,26 @@ android {
         applicationId = "com.perezsystems.klarityhd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 8
+        versionName = "1.0.7"
     }
 
+    // Llave propia y fija de Perez Systems (secreto de GitHub Actions).
+    // Antes se firmaba con la llave debug de cada servidor y Android
+    // rechazaba actualizar por firma distinta.
+    signingConfigs {
+        create("release") {
+            storeFile = file("klarityhd-release.p12")
+            storeType = "PKCS12"
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+            keyAlias = "klarityhd"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Firmada con la llave de depuración para poder instalar el APK directo.
-            // Para Google Play se cambiará por la llave propia de Perez Systems.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
