@@ -93,6 +93,11 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
+    private fun statusBarHeight(): Int {
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) resources.getDimensionPixelSize(id) else dp(24)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("klarityhd", MODE_PRIVATE)
@@ -188,7 +193,7 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(6))
+            setPadding(dp(18), dp(16) + statusBarHeight(), dp(18), dp(6))
         }
         val logo = ImageView(this).apply {
             setImageResource(R.drawable.logo)
@@ -221,10 +226,11 @@ class MainActivity : Activity() {
             setBackgroundColor(if (dark) Color.parseColor("#101014") else Color.WHITE)
             setPadding(0, dp(6), 0, dp(8))
         }
-        listOf("inicio" to "●\nInicio", "historial" to "▦\nHistorial", "ajustes" to "⚙\nAjustes")
+        listOf("inicio" to "⌂\nInicio", "historial" to "◷\nHistorial", "ajustes" to "⚙\nAjustes")
             .forEach { (key, label) ->
                 val b = Button(this).apply {
-                    text = label; textSize = 12f; isAllCaps = false
+                    text = label; textSize = 13f; isAllCaps = false
+                    setLineSpacing(0f, 1.15f); minHeight = dp(56)
                     background = null; stateListAnimator = null
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     setOnClickListener { show(key) }
@@ -649,7 +655,7 @@ class MainActivity : Activity() {
             buildUi(); show("ajustes")
         }
         col.addView(TextView(this).apply {
-            text = "KlarityHD 1.0.5 · Hecha por Perez Systems"
+            text = "KlarityHD 1.0.6 · Hecha por Perez Systems"
             textSize = 13f; setTextColor(mut); gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         })

@@ -126,9 +126,9 @@ struct ContentView: View {
 
     private var navBar: some View {
         HStack {
-            navButton(0, "●", "Inicio")
-            navButton(1, "▦", "Historial")
-            navButton(2, "⚙", "Ajustes")
+            navButton(0, "house.fill", "Inicio")
+            navButton(1, "clock.arrow.circlepath", "Historial")
+            navButton(2, "gearshape.fill", "Ajustes")
         }
         .padding(.vertical, 8)
         .background(Color(red: 0.063, green: 0.063, blue: 0.078))
@@ -139,8 +139,8 @@ struct ContentView: View {
             tab = index
             if index == 0 { screen = "inicio" }
         } label: {
-            VStack(spacing: 2) {
-                Text(icon).font(.system(size: 17))
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.system(size: 22, weight: .semibold))
                 Text(label).font(.system(size: 12, weight: .bold))
             }
             .foregroundColor(tab == index ? orange : mut)
@@ -333,7 +333,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.5 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.6 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
