@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Decodelogo as app icon
+      - name: Decode logo as app icon
         run: |
           base64 -D -i assets/logo.png.b64 -o /tmp/logo.png
           sips -z 1024 1024 /tmp/logo.png --out ios/KlarityHD/Assets.xcassets/AppIcon.appiconset/icon-1024.png
@@ -43,8 +43,8 @@ jobs:
         run: |
           mkdir -p dist/Payload
           cp -R ios/build/Build/Products/Release-iphoneos/KlarityHD.app dist/Payload/
-          cd dist && zip -qry KlarityHD-1.0.6.ipa Payload && rm -rf Payload
-          shasum -a 256 KlarityHD-1.0.6.ipa > SHA256SUMS-ios.txt
+          cd dist && zip -qry KlarityHD-1.0.7.ipa Payload && rm -rf Payload
+          shasum -a 256 KlarityHD-1.0.7.ipa > SHA256SUMS-ios.txt
 
       - uses: actions/upload-artifact@v4
         with:
