@@ -27,6 +27,8 @@ targets:
       path: KlarityHD/Info.plist
       properties:
         CFBundleDisplayName: KlarityHD
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
