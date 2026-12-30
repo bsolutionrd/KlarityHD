@@ -333,7 +333,7 @@ struct ContentView: View {
             Text("Ajustes").font(.system(size: 24, weight: .heavy)).foregroundColor(.white)
             toggleRow("Calidad automática", "Elige la mejor calidad según el archivo", $autoQuality)
             toggleRow("Guardar copia optimizada", "En tu galería de Fotos", $saveCopy)
-            Text("KlarityHD 1.0.7 · Hecha por Perez Systems")
+            Text("KlarityHD 1.0.8 · Hecha por Perez Systems")
                 .font(.system(size: 13)).foregroundColor(mut)
                 .frame(maxWidth: .infinity, alignment: .center).padding(.top, 24)
         }
